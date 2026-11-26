@@ -1,0 +1,11 @@
+{% extends "sponsors/base.html" %}
+{% block titel %}{{ titel }}{% endblock %}
+{% block inhoud %}
+<h1>{{ titel }}{% if sponsor %} – {{ sponsor }}{% endif %}</h1>
+{% if hulp %}<p class="hulp">{{ hulp }}</p>{% endif %}
+<form method="post" class="formulier">{% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for veld in form %}<div class="rij"><label for="{{ veld.id_for_label }}">{{ veld.label }}</label>{{ veld }}{{ veld.errors }}{% if veld.help_text %}<small>{{ veld.help_text }}</small>{% endif %}</div>{% endfor %}
+  <button class="knop">Opslaan</button> <a href="javascript:history.back()">Annuleren</a>
+</form>
+{% endblock %}

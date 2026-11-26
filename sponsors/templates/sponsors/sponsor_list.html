@@ -1,0 +1,17 @@
+{% extends "sponsors/base.html" %}
+{% block titel %}Sponsors{% endblock %}
+{% block inhoud %}
+<h1>Sponsors <a class="knop" href="{% url 'sponsor_new' %}">+ Nieuwe sponsor</a></h1>
+<form class="zoek" method="get">
+  <input class="veld" name="q" value="{{ q }}" placeholder="Zoek op naam, e-mail, gemeente of contactpersoon">
+  <select class="veld" name="status"><option value="">Alle statussen</option>{% for w, l in statussen %}<option value="{{ w }}" {% if w == status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <button class="knop">Zoeken</button>
+</form>
+<table>
+<tr><th>Naam</th><th>Status</th><th>Gemeente</th><th>Laatste contact</th><th class="r">Totaal ontvangen</th></tr>
+{% for s in sponsors %}
+<tr><td><a href="{{ s.get_absolute_url }}">{{ s.naam }}</a></td><td><span class="badge {{ s.status }}">{{ s.get_status_display }}</span></td><td>{{ s.gemeente }}</td><td>{{ s.laatste|date:"d/m/Y"|default:"—" }}</td><td class="r">€ {{ s.totaal|default:0|floatformat:2 }}</td></tr>
+{% empty %}<tr><td colspan="5" class="leeg">Geen sponsors gevonden.</td></tr>{% endfor %}
+</table>
+{% if is_paginated %}<p>{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ q }}&status={{ status }}">← vorige</a>{% endif %} pagina {{ page_obj.number }}/{{ paginator.num_pages }} {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ q }}&status={{ status }}">volgende →</a>{% endif %}</p>{% endif %}
+{% endblock %}

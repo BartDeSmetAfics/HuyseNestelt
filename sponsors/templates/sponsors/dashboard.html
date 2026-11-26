@@ -1,0 +1,33 @@
+{% extends "sponsors/base.html" %}
+{% block titel %}Overzicht{% endblock %}
+{% block inhoud %}
+<h1>Sponsors – overzicht</h1>
+<div class="kaarten">
+  <div class="kaart"><b>€ {{ opbrengst_dit_jaar|floatformat:2 }}</b><small>ontvangen in {{ vandaag.year }}</small></div>
+  <div class="kaart"><b>€ {{ opbrengst_totaal|floatformat:2 }}</b><small>totaal ontvangen</small></div>
+  <div class="kaart"><b>{{ aantal_actief }}</b><small>actieve sponsors</small></div>
+  <div class="kaart"><b>{{ aantal_prospect }}</b><small>prospecten</small></div>
+</div>
+<div class="acties"><a class="knop" href="{% url 'sponsor_new' %}">+ Sponsor</a> <a class="knop sec" href="{% url 'activiteit_new' %}">+ Activiteit</a> <a class="knop sec" href="{% url 'email_nieuw' %}">E-mail versturen</a></div>
+<div class="twee">
+  <section><h2>Komende afspraken</h2>
+    {% for c in komende %}<p><b>{{ c.datum_tijd|date:"d/m H:i" }}</b> · {{ c.get_wijze_display }} · <a href="{{ c.sponsor.get_absolute_url }}">{{ c.sponsor }}</a><br><small>{{ c.onderwerp }}</small></p>{% empty %}<p class="leeg">Niets gepland.</p>{% endfor %}
+  </section>
+  <section><h2>Op te volgen</h2>
+    {% for c in opvolgingen %}<p><b class="{% if c.opvolging_op < vandaag %}laat{% endif %}">{{ c.opvolging_op|date:"d/m/Y" }}</b> · <a href="{{ c.sponsor.get_absolute_url }}">{{ c.sponsor }}</a><br><small>{{ c.onderwerp }}</small></p>{% empty %}<p class="leeg">Geen opvolgingen.</p>{% endfor %}
+  </section>
+  <section><h2>Nog te bedanken</h2>
+    {% for b in niet_bedankt %}<p><a href="{{ b.sponsor.get_absolute_url }}">{{ b.sponsor }}</a> · € {{ b.bedrag }} ({{ b.datum|date:"d/m/Y" }}) <a class="klein" href="{% url 'email_nieuw' %}?bijdrage={{ b.pk }}">Bedank</a></p>{% empty %}<p class="leeg">Iedereen is bedankt 🎉</p>{% endfor %}
+  </section>
+  <section><h2>Al lang geen contact (&gt; 6 maanden)</h2>
+    {% for s in slapend %}<p><a href="{{ s.get_absolute_url }}">{{ s }}</a> <small>{% if s.laatste %}laatst {{ s.laatste|date:"d/m/Y" }}{% else %}nog nooit{% endif %}</small></p>{% empty %}<p class="leeg">Alle actieve sponsors zijn recent gecontacteerd.</p>{% endfor %}
+  </section>
+  <section><h2>Opbrengst per jaar</h2>
+    <table>{% for j in per_jaar %}<tr><td>{{ j.jaar }}</td><td>{{ j.aantal }} bijdragen</td><td class="r">€ {{ j.totaal|floatformat:2 }}</td></tr>{% empty %}<tr><td class="leeg">Nog geen bijdragen.</td></tr>{% endfor %}</table>
+  </section>
+  <section><h2>Top 5 sponsors</h2>
+    <table>{% for s in top_sponsors %}<tr><td><a href="{{ s.get_absolute_url }}">{{ s }}</a></td><td class="r">€ {{ s.totaal|floatformat:2 }}</td></tr>{% empty %}<tr><td class="leeg">Nog geen bijdragen.</td></tr>{% endfor %}</table>
+  </section>
+</div>
+<p><a href="{% url 'export_sponsors' %}">Export sponsors (CSV)</a> · <a href="{% url 'export_bijdragen' %}">Export bijdragen (CSV)</a> · <a href="{% url 'export_contactmomenten' %}">Export contactmomenten (CSV)</a> · <a href="{% url 'agenda_ics' %}">Agenda (.ics)</a></p>
+{% endblock %}

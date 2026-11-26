@@ -1,0 +1,8 @@
+{% extends "sponsors/base.html" %}
+{% block titel %}Activiteiten{% endblock %}
+{% block inhoud %}
+<h1>Activiteiten <a class="knop" href="{% url 'activiteit_new' %}">+ Nieuwe activiteit</a></h1>
+<table><tr><th>Datum</th><th>Titel</th><th>Locatie</th><th class="r">Gesponsord</th><th></th></tr>
+{% for a in activiteiten %}<tr><td>{{ a.datum_tijd|date:"d/m/Y H:i" }}</td><td>{{ a.titel }}</td><td>{{ a.locatie }}</td><td class="r">€ {{ a.totaal|default:0|floatformat:2 }}</td><td><a class="klein" href="{% url 'activiteit_edit' a.pk %}">bewerk</a> <a class="klein" href="{% url 'activiteit_delete' a.pk %}">verwijder</a></td></tr>
+{% empty %}<tr><td colspan="5" class="leeg">Nog geen activiteiten.</td></tr>{% endfor %}</table>
+{% endblock %}

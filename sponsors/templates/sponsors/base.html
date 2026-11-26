@@ -1,0 +1,29 @@
+{% load static %}<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titel %}CRM{% endblock %} · Huyse Nestelt</title>
+<link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+<header class="top">
+  <a class="merk" href="{% url 'dashboard' %}">Huyse Nestelt <span>CRM</span></a>
+  {% if user.is_authenticated %}
+  <nav>
+    <a href="{% url 'dashboard' %}">Overzicht</a>
+    <a href="{% url 'sponsor_list' %}">Sponsors</a>
+    <a href="{% url 'agenda' %}">Agenda</a>
+    <a href="{% url 'activiteit_list' %}">Activiteiten</a>
+    <a href="{% url 'email_nieuw' %}">E-mail</a>
+    <span class="gast" title="Binnenkort">Gasten (binnenkort)</span>
+  </nav>
+  <form method="post" action="{% url 'logout' %}" class="uit">{% csrf_token %}<button class="link">Uitloggen ({{ user.username }})</button></form>
+  {% endif %}
+</header>
+<main>
+  {% for m in messages %}<div class="melding {{ m.tags }}">{{ m }}</div>{% endfor %}
+  {% block inhoud %}{% endblock %}
+</main>
+</body>
+</html>

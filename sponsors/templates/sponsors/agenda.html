@@ -1,0 +1,19 @@
+{% extends "sponsors/base.html" %}
+{% block titel %}Agenda{% endblock %}
+{% block inhoud %}
+<h1>Agenda – {{ maand_naam }} {{ jaar }}</h1>
+<div class="acties">
+  <a class="knop sec" href="{% url 'agenda_maand' vorige.0 vorige.1 %}">← vorige</a>
+  <a class="knop sec" href="{% url 'agenda' %}">vandaag</a>
+  <a class="knop sec" href="{% url 'agenda_maand' volgende.0 volgende.1 %}">volgende →</a>
+  <a class="knop sec" href="{% url 'agenda_ics' %}">Download .ics (Google/Outlook/Apple)</a>
+</div>
+<p class="legende"><span class="chip gepland">gepland contact</span> <span class="chip gedaan">afgerond contact</span> <span class="chip opvolging">opvolging</span> <span class="chip activiteit">activiteit</span></p>
+<table class="kal">
+<tr>{% for d in dagen %}<th>{{ d }}</th>{% endfor %}</tr>
+{% for week in raster %}<tr>{% for dag in week %}
+<td class="{% if dag.buiten %}buiten{% endif %} {% if dag.vandaag %}vandaag{% endif %}"><div class="dag">{{ dag.datum.day }}</div>
+{% for i in dag.items %}<a class="chip {{ i.soort }}" href="{{ i.url }}">{{ i.uur }} {{ i.tekst }}</a>{% endfor %}</td>
+{% endfor %}</tr>{% endfor %}
+</table>
+{% endblock %}

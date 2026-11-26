@@ -1,0 +1,8 @@
+{% extends "sponsors/base.html" %}
+{% block titel %}Verzonden e-mails{% endblock %}
+{% block inhoud %}
+<h1>Verzonden e-mails</h1>
+<table><tr><th>Datum</th><th>Sponsor</th><th>Aan</th><th>Onderwerp</th><th>Resultaat</th></tr>
+{% for m in mails %}<tr><td>{{ m.verzonden_op|date:"d/m/Y H:i" }}</td><td><a href="{{ m.sponsor.get_absolute_url }}">{{ m.sponsor }}</a></td><td>{{ m.aan }}</td><td>{{ m.onderwerp }}</td><td>{% if m.gelukt %}✓{% else %}✗ {{ m.fout }}{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="leeg">Nog niets verzonden.</td></tr>{% endfor %}</table>
+{% if is_paginated %}<p>{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">← vorige</a>{% endif %} {{ page_obj.number }}/{{ paginator.num_pages }} {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">volgende →</a>{% endif %}</p>{% endif %}
+{% endblock %}

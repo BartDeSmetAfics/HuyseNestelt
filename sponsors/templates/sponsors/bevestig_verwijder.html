@@ -1,0 +1,7 @@
+{% extends "sponsors/base.html" %}
+{% block titel %}Verwijderen{% endblock %}
+{% block inhoud %}
+<h1>Verwijderen?</h1>
+<p>Weet je zeker dat je <b>{{ object }}</b> wilt verwijderen? Dit kan niet ongedaan gemaakt worden{% if object.contactmomenten %} (alle contactmomenten, bijdragen en e-mails van deze sponsor verdwijnen ook){% endif %}.</p>
+<form method="post">{% csrf_token %}<button class="knop gevaar">Ja, verwijderen</button> <a href="javascript:history.back()">Annuleren</a></form>
+{% endblock %}

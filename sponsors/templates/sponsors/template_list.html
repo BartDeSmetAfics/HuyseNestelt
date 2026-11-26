@@ -1,0 +1,6 @@
+{% extends "sponsors/base.html" %}
+{% block titel %}E-mailsjablonen{% endblock %}
+{% block inhoud %}
+<h1>E-mailsjablonen <a class="knop" href="{% url 'template_new' %}">+ Nieuw sjabloon</a></h1>
+<table>{% for s in sjablonen %}<tr><td><b>{{ s.naam }}</b><br><small>{{ s.onderwerp }}</small></td><td><a class="klein" href="{% url 'template_edit' s.pk %}">bewerk</a> <a class="klein" href="{% url 'template_delete' s.pk %}">verwijder</a></td></tr>{% empty %}<tr><td class="leeg">Nog geen sjablonen.</td></tr>{% endfor %}</table>
+{% endblock %}

@@ -21,7 +21,7 @@
     <a href="{% url 'beveiliging' %}">Beveiliging</a>
     <span class="gast" title="Binnenkort">Gasten (binnenkort)</span>
   </nav>
-  <form method="post" action="{% url 'uitloggen' %}" class="uit">{% csrf_token %}<button class="link">Uitloggen{% if crm_naam %} ({{ crm_naam }}){% endif %}</button></form>
+  <form method="post" action="{% url 'uitloggen' %}" class="uit">{% csrf_token %}<button class="link">Uitloggen</button></form>
   {% endif %}
 </header>
 <main>

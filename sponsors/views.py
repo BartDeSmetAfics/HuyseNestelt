@@ -180,8 +180,6 @@ def maak_kind_views(model, form_class, naam):
 
         def form_valid(self, form):
             form.instance.sponsor = self.sponsor
-            if model is Contactmoment and not form.instance.medewerker_naam:
-                form.instance.medewerker_naam = self.request.session.get("naam", "")
             return super().form_valid(form)
 
     class Create(Form, CreateView):
@@ -189,10 +187,8 @@ def maak_kind_views(model, form_class, naam):
 
         def get_initial(self):
             initial = super().get_initial()
-            if model is Contactmoment:
-                initial["medewerker_naam"] = self.request.session.get("naam", "")
-                if self.request.GET.get("gepland"):
-                    initial["status"] = Contactmoment.Status.GEPLAND
+            if model is Contactmoment and self.request.GET.get("gepland"):
+                initial["status"] = Contactmoment.Status.GEPLAND
             return initial
 
     class Update(Form, UpdateView):
@@ -381,11 +377,10 @@ def email_nieuw(request):
                     messages.error(request, f"Kon geen verbinding maken met de mailserver: {exc}")
                 else:
                     gelukt, mislukt = 0, []
-                    door = request.session.get("naam", "")
                     try:
                         for s, onderwerp, inhoud in berichten:
                             ok, fout = mailing.verstuur(
-                                s, onderwerp, inhoud, door=door, bijdrage=bijdrage_voor(s), verbinding=verbinding
+                                s, onderwerp, inhoud, bijdrage=bijdrage_voor(s), verbinding=verbinding
                             )
                             if ok:
                                 gelukt += 1

@@ -13,8 +13,8 @@
 </section>
 </div>
 <h2>Laatste inlogpogingen</h2>
-<table><tr><th>Tijdstip</th><th>IP-adres</th><th>Resultaat</th><th>Naam</th><th>Browser</th></tr>
-{% for p in pogingen %}<tr><td>{{ p.tijdstip|date:"d/m/Y H:i:s" }}</td><td>{{ p.ip }}</td><td><span class="badge {{ p.resultaat }}">{{ p.get_resultaat_display }}</span></td><td>{{ p.naam }}</td><td><small>{{ p.browser|truncatechars:70 }}</small></td></tr>
-{% empty %}<tr><td colspan="5" class="leeg">Nog geen inlogpogingen.</td></tr>{% endfor %}</table>
+<table><tr><th>Tijdstip</th><th>IP-adres</th><th>Resultaat</th><th>Browser</th></tr>
+{% for p in pogingen %}<tr><td>{{ p.tijdstip|date:"d/m/Y H:i:s" }}</td><td>{{ p.ip }}</td><td><span class="badge {{ p.resultaat }}">{{ p.get_resultaat_display }}</span></td><td><small>{{ p.browser|truncatechars:70 }}</small></td></tr>
+{% empty %}<tr><td colspan="4" class="leeg">Nog geen inlogpogingen.</td></tr>{% endfor %}</table>
 <p><small>Het journaal wordt na 90 dagen automatisch gewist.</small></p>
 {% endblock %}

@@ -37,13 +37,12 @@ def inloggen(request):
 
     if request.method == "POST" and not niet_ingesteld and form.is_valid():
         uitkomst = beveiliging.probeer_in_te_loggen(
-            ip, form.cleaned_data["wachtwoord"], form.cleaned_data["naam"], request.META.get("HTTP_USER_AGENT", "")
+            ip, form.cleaned_data["wachtwoord"], browser=request.META.get("HTTP_USER_AGENT", "")
         )
         if uitkomst.status == "gelukt":
             request.session.cycle_key()  # nieuwe sessie-ID na het inloggen
             rotate_token(request)
             request.session["toegang"] = beveiliging.vingerafdruk()
-            request.session["naam"] = form.cleaned_data["naam"]
             return redirect(volgende or "dashboard")
         if uitkomst.status == "geblokkeerd":
             geblokkeerd_tot = uitkomst.tot
@@ -123,7 +122,7 @@ def beveiligingspagina(request):
 def deblokkeer(request, pk):
     status = get_object_or_404(IpStatus, pk=pk)
     beveiliging.deblokkeer(status)
-    log.info("IP-adres %s gedeblokkeerd door %s", status.ip, request.session.get("naam") or "een ingelogde gebruiker")
+    log.info("IP-adres %s gedeblokkeerd", status.ip)
     messages.success(request, f"{status.ip} is gedeblokkeerd.")
     return redirect("beveiliging")
 

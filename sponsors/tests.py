@@ -18,7 +18,7 @@ class SponsorTests(TestCase):
         cls.bijdrage = cls.sponsor.bijdragen.first()
 
     def setUp(self):
-        self.client.post("/inloggen/", {"wachtwoord": WACHTWOORD, "naam": "Lucas"})
+        self.client.post("/inloggen/", {"wachtwoord": WACHTWOORD})
 
     def test_alle_paginas_openen(self):
         s, b = self.sponsor, self.bijdrage
@@ -43,14 +43,14 @@ class SponsorTests(TestCase):
     def test_404_pagina(self):
         self.assertContains(self.client.get("/bestaat-niet/"), "Pagina niet gevonden", status_code=404)
 
-    def test_contactmoment_krijgt_naam_van_wie_ingelogd_is(self):
-        self.assertContains(self.client.get(f"/sponsors/{self.sponsor.pk}/contactmoment/nieuw/"), 'value="Lucas"')
-        r = self.client.post(f"/sponsors/{self.sponsor.pk}/contactmoment/nieuw/", {
-            "datum_tijd": "2026-12-01T10:00", "wijze": "bezoek", "status": "gepland",
-            "onderwerp": "Testbezoek", "notities": "", "opvolging_op": "", "medewerker_naam": "",
-        })
-        self.assertEqual(r.status_code, 302)
-        self.assertEqual(Contactmoment.objects.get(onderwerp="Testbezoek").medewerker_naam, "Lucas")
+    def test_contactmoment_door_is_optioneel(self):
+        for onderwerp, door in (("Bezoek met naam", "Els"), ("Bezoek zonder naam", "")):
+            r = self.client.post(f"/sponsors/{self.sponsor.pk}/contactmoment/nieuw/", {
+                "datum_tijd": "2026-12-01T10:00", "wijze": "bezoek", "status": "gepland",
+                "onderwerp": onderwerp, "notities": "", "opvolging_op": "", "medewerker_naam": door,
+            })
+            self.assertEqual(r.status_code, 302)
+            self.assertEqual(Contactmoment.objects.get(onderwerp=onderwerp).medewerker_naam, door)
 
     def test_bedankmail(self):
         sjabloon = EmailTemplate.objects.get(naam__icontains="bedank")
@@ -62,8 +62,8 @@ class SponsorTests(TestCase):
         self.assertIn("500,00", mail.outbox[0].body)
         self.bijdrage.refresh_from_db()
         self.assertIsNotNone(self.bijdrage.bedankt_op)
-        self.assertEqual(EmailLog.objects.get().verzonden_door_naam, "Lucas")
-        self.assertTrue(Contactmoment.objects.filter(wijze="email", medewerker_naam="Lucas").exists())
+        self.assertTrue(EmailLog.objects.get().gelukt)
+        self.assertTrue(Contactmoment.objects.filter(wijze="email").exists())
 
     @override_settings(EMAIL_ACTIEF=False, EMAIL_TESTMODUS=False)
     def test_zonder_mailserver_wordt_niets_verzonden(self):

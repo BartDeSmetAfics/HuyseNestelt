@@ -18,7 +18,12 @@ WACHTWOORD = "een-lang-geheim-wachtwoord"
 @override_settings(CRM_PASSWORD=WACHTWOORD, CRM_TESTWACHTWOORD="", MAX_LOGIN_ATTEMPTS=3, LOCKOUT_MINUTES=60, CLIENT_IP_HEADER="")
 class ToegangTests(TestCase):
     def login(self, wachtwoord=WACHTWOORD, client=None, **extra):
-        return (client or self.client).post("/inloggen/", {"wachtwoord": wachtwoord, "naam": "Lucas"}, **extra)
+        return (client or self.client).post("/inloggen/", {"wachtwoord": wachtwoord}, **extra)
+
+    def test_loginpagina_vraagt_alleen_het_wachtwoord(self):
+        r = self.client.get("/inloggen/")
+        self.assertContains(r, 'name="wachtwoord"')
+        self.assertNotContains(r, 'name="naam"')
 
     def test_alles_vereist_wachtwoord(self):
         for url in ["/", "/sponsors/", "/agenda/", "/beveiliging/", "/export/sponsors.csv", "/agenda.ics"]:
@@ -34,7 +39,7 @@ class ToegangTests(TestCase):
     def test_juist_wachtwoord(self):
         r = self.login()
         self.assertEqual(r["Location"], "/")
-        self.assertContains(self.client.get("/"), "Uitloggen (Lucas)")
+        self.assertContains(self.client.get("/"), "Uitloggen")
         self.assertEqual(InlogPoging.objects.get().resultaat, "gelukt")
 
     def test_drie_fouten_blokkeren_het_ip(self):

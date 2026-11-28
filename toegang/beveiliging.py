@@ -129,7 +129,7 @@ def probeer_in_te_loggen(ip, wachtwoord, naam="", browser=""):
     if wachtwoord_klopt(wachtwoord):
         IpStatus.objects.filter(ip=ip).update(mislukt=0, geblokkeerd_tot=None)
         _journaal(ip, InlogPoging.Resultaat.GELUKT, naam, browser)
-        log.info("Ingelogd vanaf %s (%s)", ip, naam or "zonder naam")
+        log.info("Ingelogd vanaf %s", ip)
         return Uitkomst("gelukt")
 
     _journaal(ip, InlogPoging.Resultaat.MISLUKT, naam, browser)

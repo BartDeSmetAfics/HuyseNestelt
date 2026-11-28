@@ -142,13 +142,37 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 
 # --------------------------------------------------------------------------- database
-DATABASES = {
-    "default": dj_database_url.parse(
-        env_str("DATABASE_URL") or f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=600,
-        conn_health_checks=True,
-    )
-}
+DATABASE_HINT = (
+    "Zet in Railway bij de CRM-service de variabele DATABASE_URL op precies ${{Postgres.DATABASE_URL}} "
+    "(een verwijzing naar de database-service), niet op de tekst die je bij Postgres zelf ziet."
+)
+
+
+def _database_config():
+    """Leest DATABASE_URL en geeft (configuratie, probleem) terug.
+
+    Een probleem laat de import van de instellingen niet crashen: start.sh controleert het
+    eerst (manage.py controleer_configuratie) en legt het in gewone taal uit in de logs."""
+    sqlite = f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
+    url = env_str("DATABASE_URL")
+    if not url:
+        return dj_database_url.parse(sqlite), ""
+    if "${{" in url:
+        return dj_database_url.parse(sqlite), "DATABASE_URL bevat een verwijzing die Railway niet kon invullen."
+    try:
+        config = dj_database_url.parse(url, conn_max_age=600, conn_health_checks=True)
+    except ValueError:
+        return dj_database_url.parse(sqlite), "DATABASE_URL is geen geldig database-adres."
+    if config["ENGINE"] != "django.db.backends.sqlite3" and not (config.get("NAME") and config.get("USER") and config.get("HOST")):
+        probleem = "DATABASE_URL is onvolledig (gebruiker, server of databasenaam ontbreekt)."
+        if config.get("HOST") and config["HOST"] == env_str("RAILWAY_PRIVATE_DOMAIN"):
+            probleem += " Het adres wijst naar de CRM-service zelf in plaats van naar de database."
+        return config, probleem
+    return config, ""
+
+
+_db, DATABASE_PROBLEEM = _database_config()
+DATABASES = {"default": _db}
 IS_SQLITE = DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3"
 if IS_SQLITE:
     # Schrijfacties netjes na elkaar laten gebeuren (belangrijk voor de teller van inlogpogingen).

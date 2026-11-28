@@ -1,5 +1,7 @@
 import time
 
+from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connections
 from django.db.utils import OperationalError
@@ -18,6 +20,8 @@ class Command(BaseCommand):
             try:
                 verbinding.ensure_connection()
                 return
+            except ImproperlyConfigured as fout:
+                raise CommandError(f"De database is verkeerd ingesteld ({fout}). {settings.DATABASE_HINT}")
             except OperationalError as fout:
                 if time.monotonic() > einde:
                     raise CommandError(f"Database niet bereikbaar: {fout}")

@@ -1,7 +1,14 @@
+import os
 from datetime import timedelta
+from io import StringIO
+from unittest import mock
 
-from django.test import TestCase, override_settings
+from django.core.management import call_command
+from django.core.management.base import CommandError
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
+
+from config import settings as crm_settings
 
 from .models import InlogPoging, IpStatus
 
@@ -115,3 +122,46 @@ class ToegangTests(TestCase):
         InlogPoging.objects.filter(pk=oud.pk).update(tijdstip=timezone.now() - timedelta(days=91))
         self.login()
         self.assertFalse(InlogPoging.objects.filter(pk=oud.pk).exists())
+
+    @override_settings(DATABASE_PROBLEEM="DATABASE_URL is onvolledig.")
+    def test_healthcheck_faalt_bij_databaseprobleem(self):
+        # zo zet Railway een kapotte versie nooit online
+        self.assertEqual(self.client.get("/health/").status_code, 503)
+
+
+class DatabaseInstellingTests(SimpleTestCase):
+    def probleem(self, url, **extra):
+        with mock.patch.dict(os.environ, {"DATABASE_URL": url, **extra}):
+            return crm_settings._database_config()
+
+    def test_juiste_verwijzing(self):
+        config, probleem = self.probleem("postgresql://postgres:geheim@postgres.railway.internal:5432/railway")
+        self.assertEqual(probleem, "")
+        self.assertEqual(config["NAME"], "railway")
+
+    def test_gekopieerde_postgres_tekst(self):
+        # Wat Railway invult als de tekst van de Postgres-service in de CRM-service geplakt wordt
+        config, probleem = self.probleem("postgresql://:@web.railway.internal:5432/", RAILWAY_PRIVATE_DOMAIN="web.railway.internal")
+        self.assertIn("onvolledig", probleem)
+        self.assertIn("CRM-service zelf", probleem)
+
+    def test_niet_ingevulde_verwijzing(self):
+        self.assertIn("verwijzing", self.probleem("${{Postgres.DATABASE_URL}}")[1])
+
+    def test_onzin(self):
+        self.assertIn("geen geldig", self.probleem("uJvAT5vM02KaxdmKYo3ovb34t")[1])
+
+    def test_geen_database_url(self):
+        self.assertEqual(self.probleem("")[1], "")
+
+    @override_settings(DATABASE_PROBLEEM="DATABASE_URL is onvolledig.")
+    def test_controle_stopt_het_starten(self):
+        uitvoer = StringIO()
+        with self.assertRaises(CommandError):
+            call_command("controleer_configuratie", stdout=StringIO(), stderr=uitvoer)
+        self.assertIn("${{Postgres.DATABASE_URL}}", uitvoer.getvalue())
+
+    def test_controle_in_orde(self):
+        uitvoer = StringIO()
+        call_command("controleer_configuratie", stdout=uitvoer, stderr=StringIO())
+        self.assertIn("in orde", uitvoer.getvalue())

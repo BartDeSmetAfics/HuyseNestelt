@@ -79,7 +79,9 @@ def _controles(request):
     elif s.CRM_TESTWACHTWOORD:
         uit.append(("let_op", "Lokale testmodus: het wachtwoord is 'test'. Stel CRM_PASSWORD in voor echt gebruik."))
 
-    if s.DATA_NIET_PERMANENT:
+    if s.DATABASE_PROBLEEM:
+        uit.append(("let_op", f"{s.DATABASE_PROBLEEM} {s.DATABASE_HINT}"))
+    elif s.DATA_NIET_PERMANENT:
         uit.append(("let_op", "Geen permanente database: alle gegevens verdwijnen bij de volgende deploy. "
                               "Voeg in Railway een PostgreSQL-database toe en zet DATABASE_URL op ${{Postgres.DATABASE_URL}}."))
     elif s.IS_SQLITE:
@@ -127,7 +129,10 @@ def deblokkeer(request, pk):
 
 
 def health(request):
-    """Voor de healthcheck van Railway: antwoordt 'ok' als de database bereikbaar is."""
+    """Voor de healthcheck van Railway: antwoordt 'ok' als de database bereikbaar is.
+    Zolang dit geen 'ok' geeft, laat Railway de vorige (werkende) versie online."""
+    if settings.DATABASE_PROBLEEM:
+        return HttpResponse(settings.DATABASE_PROBLEEM, status=503, content_type="text/plain; charset=utf-8")
     try:
         connection.ensure_connection()
     except Exception:

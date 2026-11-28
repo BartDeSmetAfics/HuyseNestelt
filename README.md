@@ -62,6 +62,11 @@ python manage.py runserver
 ```
 Open http://127.0.0.1:8000/. Zonder `CRM_PASSWORD` is het lokale testwachtwoord `test`. E-mails verschijnen lokaal in het terminalvenster. Tests: `python manage.py test`.
 
+## Huisstijl
+- Kleuren uit de website van Huyse Nestelt: koraal `#FF675D` (knoppen, menu), geel `#F6CF7A` (vormen), warm zand `#F2F0EA` (achtergrond). Alles staat als variabelen bovenaan `static/style.css`.
+- Lettertypes (in `static/fonts`, zonder verbinding met Google): **Spirax** voor titels, menu en knoppen – het gratis lettertype dat het dichtst bij de sierletter van de website komt – en **Nunito** voor de gewone tekst. Beide vallen onder de SIL Open Font License.
+- `static/huyse-nestelt-logo.png` en `static/favicon.png` zijn uitgeknipt uit een schermafbeelding van de website. Heb je het officiële logobestand (SVG of PNG) of het lettertype van de website, vervang dan die bestanden voor een scherper resultaat.
+
 ## Beveiliging en privacy
 - Elk IP-adres krijgt 3 pogingen binnen 60 minuten; daarna volgt een blokkering van 60 minuten. Ook gelijktijdige pogingen tellen correct mee. Al ingelogde collega's kunnen een IP-adres deblokkeren via **Beveiliging**.
 - Op Railway komt het IP-adres uit `X-Real-IP`; de proxy van Railway overschrijft die header, zodat bezoekers ze niet kunnen vervalsen. **Beveiliging** toont welk IP-adres het CRM voor jou ziet: zien verschillende mensen hetzelfde adres, dan klopt de detectie niet.

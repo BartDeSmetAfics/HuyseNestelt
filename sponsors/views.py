@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta, timezone as dt_timezone
 from django.conf import settings
 from django.contrib import messages
 from django.core.mail import get_connection
-from django.db.models import Count, Max, Q, Sum
+from django.db.models import Count, Max, OuterRef, Q, Subquery, Sum
 from django.db.models.functions import ExtractYear
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -91,17 +91,26 @@ class SponsorList(ListView):
     paginate_by = 50
 
     def get_queryset(self):
-        qs = Sponsor.objects.annotate(
-            totaal=Sum("bijdragen__bedrag", filter=Q(bijdragen__ontvangen=True)),
-            laatste=Max("contactmomenten__datum_tijd", filter=Q(contactmomenten__status="afgerond")),
+        # Subqueries in plaats van Sum/Max over joins: anders wordt het totaal vermenigvuldigd
+        # met het aantal contactmomenten of contactpersonen van een sponsor.
+        totaal = (
+            Bijdrage.objects.filter(sponsor=OuterRef("pk"), ontvangen=True)
+            .values("sponsor").annotate(t=Sum("bedrag")).values("t")
         )
+        laatste = (
+            Contactmoment.objects.filter(sponsor=OuterRef("pk"), status=Contactmoment.Status.AFGEROND)
+            .order_by("-datum_tijd").values("datum_tijd")[:1]
+        )
+        qs = Sponsor.objects.annotate(totaal=Subquery(totaal), laatste=Subquery(laatste))
         q = self.request.GET.get("q", "").strip()
         status = self.request.GET.get("status", "")
         if q:
+            via_contactpersoon = Contactpersoon.objects.filter(
+                Q(voornaam__icontains=q) | Q(achternaam__icontains=q)
+            ).values("sponsor")
             qs = qs.filter(
-                Q(naam__icontains=q) | Q(email__icontains=q) | Q(gemeente__icontains=q)
-                | Q(contactpersonen__voornaam__icontains=q) | Q(contactpersonen__achternaam__icontains=q)
-            ).distinct()
+                Q(naam__icontains=q) | Q(email__icontains=q) | Q(gemeente__icontains=q) | Q(pk__in=via_contactpersoon)
+            )
         if status:
             qs = qs.filter(status=status)
         return qs.order_by("naam")

@@ -39,7 +39,7 @@ class ToegangTests(TestCase):
     def test_juist_wachtwoord(self):
         r = self.login()
         self.assertEqual(r["Location"], "/")
-        self.assertContains(self.client.get("/"), "Uitloggen")
+        self.assertContains(self.client.get("/"), "uitloggen")
         self.assertEqual(InlogPoging.objects.get().resultaat, "gelukt")
 
     def test_drie_fouten_blokkeren_het_ip(self):

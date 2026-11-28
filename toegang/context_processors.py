@@ -12,6 +12,7 @@ def crm(request):
         )
     return {
         "crm_ingelogd": getattr(request, "crm_ingelogd", False),
+        "crm_sectie": request.path.strip("/").split("/")[0],  # voor het actieve menu-item
         "crm_testmodus": bool(settings.CRM_TESTWACHTWOORD),
         "crm_waarschuwingen": waarschuwingen,
     }

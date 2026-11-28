@@ -37,6 +37,15 @@ class SponsorTests(TestCase):
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
 
+    def test_totaal_in_sponsorlijst_klopt(self):
+        # Bakkerij Demo heeft 2 contactmomenten en 1 ontvangen bijdrage van € 500
+        for url in ("/sponsors/", "/sponsors/?q=Peeters"):
+            with self.subTest(url=url):
+                r = self.client.get(url)
+                self.assertContains(r, "Bakkerij Demo BV")
+                self.assertContains(r, "500,00")
+                self.assertNotContains(r, "1000,00")
+
     def test_ongeldige_parameters_geven_geen_fout(self):
         self.assertEqual(self.client.get("/email/nieuw/?bijdrage=abc&sponsor=xyz").status_code, 200)
 

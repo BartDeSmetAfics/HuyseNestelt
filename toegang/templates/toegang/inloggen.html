@@ -1,20 +1,27 @@
 {% extends "sponsors/base.html" %}
+{% load static %}
 {% block titel %}Inloggen{% endblock %}
+{% block kop %}{% endblock %}
 {% block inhoud %}
-<div class="inlog">
-  <h1>Huyse Nestelt CRM</h1>
-  {% if niet_ingesteld %}
-    <div class="melding error">De toegang is nog niet ingesteld. Voeg in Railway bij de variabelen <code>CRM_PASSWORD</code> toe met het gewenste wachtwoord en klik op <b>Deploy</b>.</div>
-  {% elif geblokkeerd_tot %}
-    <div class="melding error">Te veel mislukte pogingen vanaf dit IP-adres. Inloggen is geblokkeerd tot <b>{{ geblokkeerd_tot|date:"d/m/Y H:i" }}</b>.<br>
-    Een collega die al ingelogd is, kan je deblokkeren via <b>Beveiliging</b>.</div>
-  {% else %}
-    {% if fout %}<div class="melding error">{{ fout }}</div>{% endif %}
-    <form method="post" class="formulier">{% csrf_token %}
-      <input type="hidden" name="next" value="{{ volgende }}">
-      {% for veld in form %}<div class="rij"><label for="{{ veld.id_for_label }}">{{ veld.label }}</label>{{ veld }}{{ veld.errors }}{% if veld.help_text %}<small>{{ veld.help_text }}</small>{% endif %}</div>{% endfor %}
-      <button class="knop">Inloggen</button>
-    </form>
-  {% endif %}
+<div class="inlog-scene">
+  <div class="vorm" aria-hidden="true"></div>
+  <div class="inlog-kaart">
+    <img class="inlog-logo" src="{% static 'huyse-nestelt-logo.png' %}" alt="Huyse Nestelt">
+    <h1>welkom</h1>
+    <p class="ondertitel">CRM voor sponsors en activiteiten</p>
+    {% if niet_ingesteld %}
+      <div class="melding error">De toegang is nog niet ingesteld. Voeg in Railway bij de variabelen <code>CRM_PASSWORD</code> toe met het gewenste wachtwoord en klik op <b>Deploy</b>.</div>
+    {% elif geblokkeerd_tot %}
+      <div class="melding error">Te veel mislukte pogingen vanaf dit IP-adres. Inloggen is geblokkeerd tot <b>{{ geblokkeerd_tot|date:"d/m/Y H:i" }}</b>.<br>
+      Een collega die al ingelogd is, kan je deblokkeren via <b>Beveiliging</b>.</div>
+    {% else %}
+      {% if fout %}<div class="melding error">{{ fout }}</div>{% endif %}
+      <form method="post" class="formulier">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ volgende }}">
+        {% for veld in form %}<div class="rij"><label for="{{ veld.id_for_label }}">{{ veld.label }}</label>{{ veld }}{{ veld.errors }}</div>{% endfor %}
+        <button class="knop">inloggen</button>
+      </form>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}

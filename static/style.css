@@ -1,64 +1,138 @@
-:root{--groen:#2f5d3a;--lichtgroen:#e8f0e9;--grijs:#f5f5f2;--rand:#d9d9d2;--tekst:#222;--rood:#b3261e;--blauw:#2b5d8a}
+/* Huisstijl Huyse Nestelt
+   Kleuren uit de website: koraal (knoppen, menu), geel (vormen), warm zand (achtergrond).
+   Sierletter Spirax voor titels, menu en knoppen; Nunito voor de gewone tekst.
+   De lettertypes staan in static/fonts (geen verbinding met Google nodig). */
+@font-face{font-family:"Spirax";src:url("fonts/spirax-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Nunito";src:url("fonts/nunito-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Nunito";src:url("fonts/nunito-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Nunito";src:url("fonts/nunito-latin-800-normal.woff2") format("woff2");font-weight:800;font-display:swap}
+
+:root{
+  --koraal:#FF675D;--koraal-donker:#E9544A;--koraal-licht:#FFE1DD;
+  --geel:#F6CF7A;--geel-licht:#FCEFCF;
+  --zand:#F2F0EA;--zand-donker:#E6E1D6;
+  --tekst:#3D3431;--tekst-zacht:#7A6F6A;--rand:#E9E4DA;
+  --groen:#3F7D5A;--groen-licht:#DCEEDF;--blauw:#2F5F7E;--blauw-licht:#DCEAF2;
+  --sier:"Spirax",Georgia,serif;--letter:"Nunito","Segoe UI",system-ui,sans-serif;
+  --schaduw:0 6px 24px rgba(61,52,49,.07);
+}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--tekst);background:var(--grijs)}
-a{color:var(--blauw)}
-header.top{background:var(--groen);color:#fff;display:flex;gap:1.5rem;align-items:center;padding:.6rem 1.5rem;flex-wrap:wrap}
-header.top a{color:#fff;text-decoration:none}
-.merk{font-weight:700;font-size:1.15rem}.merk span{font-weight:400;opacity:.8}
-nav{display:flex;gap:1rem;flex:1;flex-wrap:wrap}nav a:hover{text-decoration:underline}
-.gast{opacity:.55;font-size:.85rem}
-button.link{background:none;border:0;color:#fff;cursor:pointer;font:inherit;text-decoration:underline}
+body{margin:0;font:16px/1.55 var(--letter);color:var(--tekst);background:var(--zand)}
+a{color:var(--koraal-donker)}
+a:hover{color:var(--koraal)}
+:focus-visible{outline:3px solid rgba(255,103,93,.4);outline-offset:2px}
+
+/* ---------------------------------------------------------------- kop en menu */
+header.top{background:#fff;display:flex;align-items:center;gap:2rem;padding:1rem 2.5rem;flex-wrap:wrap;box-shadow:0 1px 0 var(--rand)}
+.merk{display:flex;align-items:flex-end;gap:.55rem;text-decoration:none}
+.merk img{height:58px;width:auto;display:block}
+.merk span{font-family:var(--sier);color:var(--koraal);font-size:1.3rem;line-height:1;padding-bottom:.35rem}
+nav{display:flex;gap:1.5rem;flex:1;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+nav a{font-family:var(--sier);color:var(--koraal);font-size:1.2rem;text-decoration:none;padding:.15rem 0;border-bottom:2px solid transparent}
+nav a:hover,nav a.actief{color:var(--koraal);border-bottom-color:var(--koraal)}
+.gast{font-family:var(--sier);color:var(--koraal);opacity:.45;font-size:1.05rem}
 .uit{margin:0}
-main{max-width:1150px;margin:1.5rem auto;padding:0 1rem}
-h1{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;font-size:1.6rem}
-h2{font-size:1.15rem;margin:1.5rem 0 .5rem}
-.kaarten{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1rem}
-.kaart{background:#fff;border:1px solid var(--rand);border-radius:10px;padding:1rem}
-.kaart b{display:block;font-size:1.6rem;color:var(--groen)}.kaart small{color:#666}
-.twee{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem}
-section{background:#fff;border:1px solid var(--rand);border-radius:10px;padding:.5rem 1rem 1rem}
-section h2{margin-top:.5rem}
-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--rand);border-radius:10px;overflow:hidden}
-section table{border:0}
-th,td{padding:.45rem .7rem;text-align:left;border-bottom:1px solid var(--rand);vertical-align:top}
-th{background:var(--lichtgroen);font-size:.85rem}
-.r{text-align:right}.leeg{color:#888;font-style:italic}.laat{color:var(--rood)}
-.knop{display:inline-block;background:var(--groen);color:#fff;border:0;border-radius:6px;padding:.45rem .9rem;font:inherit;font-size:.9rem;cursor:pointer;text-decoration:none}
-.knop.sec{background:#fff;color:var(--groen);border:1px solid var(--groen)}
-.knop.gevaar{background:var(--rood);color:#fff;border-color:var(--rood)}
-.acties{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0 1rem}
-.klein{font-size:.8rem}
-.badge{font-size:.75rem;padding:.1rem .5rem;border-radius:99px;background:#ddd;font-weight:500}
-.badge.actief,.badge.afgerond{background:#cfe8d3}.badge.prospect,.badge.gepland{background:#fff0c2}.badge.inactief{background:#e3e3e3}
-.melding{padding:.6rem 1rem;border-radius:6px;margin-bottom:1rem;background:#cfe8d3}.melding.error{background:#f6d4d1}
-.formulier{background:#fff;border:1px solid var(--rand);border-radius:10px;padding:1.2rem;max-width:720px}
-.formulier.smal{max-width:380px}
-.rij{margin-bottom:.9rem}.rij label{display:block;font-weight:600;margin-bottom:.2rem}
-.veld,.formulier input[type=text],.formulier input[type=password],.formulier input[type=email],.formulier input[type=url],.formulier input[type=number],.formulier input[type=date],.formulier select,.formulier textarea{width:100%;padding:.45rem .6rem;border:1px solid var(--rand);border-radius:6px;font:inherit}
-.zoek{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}.zoek .veld{width:auto;flex:1;min-width:200px;padding:.45rem .6rem;border:1px solid var(--rand);border-radius:6px}
-.errorlist{color:var(--rood);list-style:none;padding:0;margin:.2rem 0}
-.hulp{background:var(--lichtgroen);padding:.6rem .9rem;border-radius:6px}
-.lijst{max-height:260px;overflow:auto;border:1px solid var(--rand);border-radius:6px;padding:.4rem .7rem}
-.lijst ul{list-style:none;margin:0;padding:0}
-.mail{background:#fff;border:1px solid var(--rand);border-radius:10px;padding:.5rem 1rem;margin-bottom:1rem}.mail pre{white-space:pre-wrap;font:inherit}
-.notitie{background:#fffbe6;padding:.5rem .7rem;border-radius:6px}
-table.kal td{width:14.28%;height:105px;padding:.25rem;border:1px solid var(--rand)}
-table.kal td.buiten{background:#f0f0ec;color:#999}table.kal td.vandaag{background:#fff7d6}
-.dag{font-size:.8rem;font-weight:600}
-.chip{display:block;font-size:.72rem;padding:.1rem .3rem;border-radius:4px;margin:2px 0;text-decoration:none;color:#222;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chip.gepland{background:#ffe3a3}.chip.gedaan{background:#cfe8d3}.chip.opvolging{background:#f6d4d1}.chip.activiteit{background:#cfe0f3}
-.legende .chip{display:inline-block}
-.melding.waarschuwing,.melding.warning{background:#fff0c2}.melding.info{background:#e3eefa}
-.inlog{max-width:440px;margin:2.5rem auto}.inlog .formulier{max-width:none}.inlog small{color:#666}
-code{background:#eee;padding:0 .3rem;border-radius:4px;font-size:.9em}
-.controle{margin:.35rem 0}.controle.ok{color:#1e6b33}.controle.let_op{color:#8a5a00}.controle.info{color:#444}
-.badge.gelukt{background:#cfe8d3}.badge.mislukt{background:#f6d4d1}.badge.geblokkeerd{background:#e8b4b0}
-.inline{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.35rem 0}
+
+/* ---------------------------------------------------------------- opbouw */
+main{max-width:1180px;margin:2rem auto;padding:0 1.5rem}
+h1{font-family:var(--sier);font-weight:400;color:var(--koraal);font-size:2.3rem;line-height:1.15;margin:.4rem 0 1.2rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+h2{font-family:var(--sier);font-weight:400;color:var(--tekst);font-size:1.45rem;line-height:1.2;margin:1.8rem 0 .7rem}
+section h2{margin-top:.3rem}
+.twee{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:1.2rem}
+section{background:#fff;border-radius:24px;padding:1.1rem 1.4rem 1.3rem;box-shadow:var(--schaduw)}
+.kaarten{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.2rem;margin-bottom:1.4rem}
+.kaart{background:var(--geel);border-radius:30px 46px 34px 42px;padding:1.3rem 1.5rem;box-shadow:var(--schaduw)}
+.kaart:nth-child(even){background:#fff;border-radius:46px 30px 42px 34px}
+.kaart b{display:block;font-family:var(--sier);font-weight:400;font-size:2.1rem;line-height:1.1;color:var(--tekst)}
+.kaart:nth-child(even) b{color:var(--koraal)}
+.kaart small{color:var(--tekst);opacity:.8;font-weight:700}
+.acties{display:flex;gap:.6rem;flex-wrap:wrap;margin:.4rem 0 1.4rem}
+
+/* ---------------------------------------------------------------- knoppen */
+.knop{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;background:var(--koraal);color:#fff;border:2px solid var(--koraal);border-radius:999px;padding:.4rem 1.25rem .5rem;font-family:var(--sier);font-size:1.1rem;line-height:1.2;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s}
+.knop:hover{background:var(--koraal-donker);border-color:var(--koraal-donker);color:#fff}
+.knop.sec{background:#fff;color:var(--koraal)}
+.knop.sec:hover{background:var(--koraal-licht);color:var(--koraal-donker)}
+.knop.gevaar{background:#C9463D;border-color:#C9463D}
+.knop.gevaar:hover{background:#A9372F;border-color:#A9372F}
+.knop.klein{font-size:.95rem;padding:.2rem .9rem .3rem}
 button:disabled{opacity:.5;cursor:not-allowed}
-@media (max-width:700px){
-  header.top{gap:.6rem;padding:.6rem 1rem}
-  main{margin:1rem auto;padding:0 .6rem}
+.klein{font-size:.85rem}
+
+/* ---------------------------------------------------------------- tabellen */
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:20px;overflow:hidden;box-shadow:var(--schaduw)}
+section table{box-shadow:none;border-radius:0}
+th,td{padding:.6rem .9rem;text-align:left;border-bottom:1px solid var(--rand);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{background:var(--geel-licht);font-size:.85rem;font-weight:800}
+tr:hover td{background:#FFFBF3}
+.r{text-align:right}.leeg{color:var(--tekst-zacht);font-style:italic}.laat{color:#C9463D}
+
+/* ---------------------------------------------------------------- labels en meldingen */
+.badge{font-family:var(--letter);font-size:.75rem;font-weight:800;padding:.15rem .7rem;border-radius:999px;background:var(--zand-donker);color:var(--tekst);vertical-align:middle;white-space:nowrap}
+.badge.actief,.badge.afgerond,.badge.gelukt{background:var(--groen-licht);color:var(--groen)}
+.badge.prospect,.badge.gepland{background:var(--geel-licht);color:#8A6412}
+.badge.inactief{background:var(--zand-donker);color:var(--tekst-zacht)}
+.badge.mislukt{background:var(--koraal-licht);color:#B23A31}
+.badge.geblokkeerd{background:var(--koraal);color:#fff}
+.melding{padding:.8rem 1.1rem;border-radius:16px;margin-bottom:1rem;background:var(--groen-licht);color:#24543A}
+.melding.error{background:var(--koraal-licht);color:#9B2F27}
+.melding.waarschuwing,.melding.warning{background:var(--geel-licht);color:#6E4F0C}
+.melding.info{background:var(--blauw-licht);color:#24485F}
+.hulp{background:var(--geel-licht);padding:.7rem 1rem;border-radius:14px}
+.notitie{background:var(--geel-licht);padding:.6rem .8rem;border-radius:12px}
+code{background:var(--zand);padding:0 .35rem;border-radius:6px;font-size:.9em}
+.controle{margin:.4rem 0}.controle.ok{color:var(--groen)}.controle.let_op{color:#9A6A07}.controle.info{color:var(--tekst-zacht)}
+.inline{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.4rem 0}
+
+/* ---------------------------------------------------------------- formulieren */
+.formulier{background:#fff;border-radius:24px;padding:1.5rem 1.6rem;max-width:760px;box-shadow:var(--schaduw)}
+.formulier.smal{max-width:420px}
+.rij{margin-bottom:1rem}.rij label{display:block;font-weight:800;margin-bottom:.3rem}
+.rij small{color:var(--tekst-zacht)}
+.veld,.formulier input[type=text],.formulier input[type=password],.formulier input[type=email],.formulier input[type=url],.formulier input[type=number],.formulier input[type=date],.formulier select,.formulier textarea{width:100%;padding:.6rem .85rem;border:1.5px solid var(--rand);border-radius:12px;font:inherit;color:inherit;background:#FFFDF9}
+.veld:focus,.formulier input:focus,.formulier select:focus,.formulier textarea:focus{border-color:var(--koraal);outline:none;box-shadow:0 0 0 3px rgba(255,103,93,.18)}
+.zoek{display:flex;gap:.6rem;margin-bottom:1.2rem;flex-wrap:wrap}.zoek .veld{width:auto;flex:1;min-width:200px}
+.errorlist{color:#B23A31;list-style:none;padding:0;margin:.3rem 0;font-weight:700}
+.lijst{max-height:280px;overflow:auto;border:1.5px solid var(--rand);border-radius:12px;padding:.5rem .8rem;background:#FFFDF9}
+.lijst ul{list-style:none;margin:0;padding:0}.lijst li{padding:.15rem 0}
+.lijst label{display:flex;align-items:center;gap:.55rem;font-weight:600;margin:.2rem 0;cursor:pointer}
+input[type=checkbox],input[type=radio]{accent-color:var(--koraal);width:1.1rem;height:1.1rem;margin:0}
+.mail{background:#fff;border-radius:20px;padding:.8rem 1.2rem;margin-bottom:1rem;box-shadow:var(--schaduw)}
+.mail pre{white-space:pre-wrap;font:inherit}
+
+/* ---------------------------------------------------------------- agenda */
+table.kal{table-layout:fixed}
+table.kal th{text-align:center}
+table.kal td{height:110px;padding:.4rem;border-right:1px solid var(--rand)}
+table.kal td:last-child{border-right:0}
+table.kal tr:hover td{background:inherit}
+table.kal td.buiten{background:#FAF8F3;color:#B5ABA4}
+table.kal td.vandaag{background:#FFF6DF;box-shadow:inset 0 0 0 2px var(--geel)}
+.dag{font-size:.85rem;font-weight:800}
+.chip{display:block;font-size:.74rem;padding:.15rem .5rem;border-radius:999px;margin:3px 0;text-decoration:none;color:var(--tekst);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.gepland{background:var(--geel)}.chip.gedaan{background:var(--groen-licht)}.chip.opvolging{background:var(--koraal-licht)}.chip.activiteit{background:var(--blauw-licht)}
+.legende .chip{display:inline-block}
+
+/* ---------------------------------------------------------------- inlogpagina (zoals de homepage: gele vorm) */
+.inlog-scene{position:relative;min-height:calc(100vh - 4rem);display:flex;align-items:center;justify-content:center;padding:2rem 1rem;overflow:hidden}
+.inlog-scene .vorm{position:absolute;left:50%;top:50%;width:min(900px,120vw);height:min(620px,90vh);background:var(--geel);border-radius:58% 42% 47% 53% / 46% 55% 45% 54%;transform:translate(-50%,-50%) rotate(-6deg);z-index:0}
+.inlog-kaart{position:relative;z-index:1;background:#fff;border-radius:32px;padding:2.2rem 2.4rem 2rem;width:100%;max-width:430px;box-shadow:0 18px 40px rgba(61,52,49,.12)}
+.inlog-kaart .inlog-logo{height:76px;width:auto;display:block;margin:0 auto .6rem}
+.inlog-kaart h1{justify-content:center;font-size:2.1rem;margin:.2rem 0 .2rem}
+.inlog-kaart .ondertitel{text-align:center;color:var(--tekst-zacht);margin:0 0 1.3rem}
+.inlog-kaart .formulier{box-shadow:none;padding:0;max-width:none}
+.inlog-kaart .knop{width:100%;font-size:1.3rem;padding:.55rem}
+
+@media (max-width:760px){
+  header.top{padding:.8rem 1rem;gap:.8rem}
+  .merk img{height:44px}
+  nav{justify-content:flex-start;gap:.9rem}
+  nav a{font-size:1.05rem}
+  main{margin:1rem auto;padding:0 .8rem}
+  h1{font-size:1.8rem}
   table{display:block;overflow-x:auto}
-  table.kal td{height:70px}
+  table.kal td{height:72px}
   .twee{grid-template-columns:1fr}
+  .inlog-kaart{padding:1.6rem 1.3rem}
 }

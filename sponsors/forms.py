@@ -18,7 +18,7 @@ class StijlMixin:
         super().__init__(*args, **kwargs)
         for veld in self.fields.values():
             w = veld.widget
-            if isinstance(w, forms.CheckboxInput):
+            if isinstance(w, (forms.CheckboxInput, forms.CheckboxSelectMultiple, forms.RadioSelect)):
                 continue
             w.attrs.setdefault("class", "veld")
 

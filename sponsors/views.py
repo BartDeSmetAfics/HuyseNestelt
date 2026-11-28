@@ -3,7 +3,9 @@ import csv
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone as dt_timezone
 
+from django.conf import settings
 from django.contrib import messages
+from django.core.mail import get_connection
 from django.db.models import Count, Max, Q, Sum
 from django.db.models.functions import ExtractYear
 from django.http import HttpResponse
@@ -178,8 +180,8 @@ def maak_kind_views(model, form_class, naam):
 
         def form_valid(self, form):
             form.instance.sponsor = self.sponsor
-            if model is Contactmoment and not form.instance.medewerker_id:
-                form.instance.medewerker = self.request.user
+            if model is Contactmoment and not form.instance.medewerker_naam:
+                form.instance.medewerker_naam = self.request.session.get("naam", "")
             return super().form_valid(form)
 
     class Create(Form, CreateView):
@@ -187,8 +189,10 @@ def maak_kind_views(model, form_class, naam):
 
         def get_initial(self):
             initial = super().get_initial()
-            if model is Contactmoment and self.request.GET.get("gepland"):
-                initial["status"] = Contactmoment.Status.GEPLAND
+            if model is Contactmoment:
+                initial["medewerker_naam"] = self.request.session.get("naam", "")
+                if self.request.GET.get("gepland"):
+                    initial["status"] = Contactmoment.Status.GEPLAND
             return initial
 
     class Update(Form, UpdateView):
@@ -329,14 +333,22 @@ def agenda_ics(request):
 
 
 # --------------------------------------------------------------------------- e-mail
+def _getal(waarde):
+    try:
+        return int(waarde)
+    except (TypeError, ValueError):
+        return None
+
+
 def email_nieuw(request):
     """Eén of meerdere sponsors mailen op basis van een sjabloon (voorbeeld → verzenden)."""
-    bijdrage = None
-    if request.GET.get("bijdrage"):
-        bijdrage = get_object_or_404(Bijdrage, pk=request.GET["bijdrage"])
+    kan_verzenden = settings.EMAIL_ACTIEF or settings.EMAIL_TESTMODUS
+    bijdrage_pk = _getal(request.POST.get("bijdrage") or request.GET.get("bijdrage"))
+    bijdrage = get_object_or_404(Bijdrage, pk=bijdrage_pk) if bijdrage_pk else None
     initial = {}
-    if request.GET.get("sponsor"):
-        initial["sponsors"] = [request.GET["sponsor"]]
+    sponsor_pk = _getal(request.GET.get("sponsor"))
+    if sponsor_pk:
+        initial["sponsors"] = [sponsor_pk]
     if bijdrage:
         initial["sponsors"] = [bijdrage.sponsor_id]
         sjabloon = EmailTemplate.objects.filter(naam__icontains="bedank").first()
@@ -351,28 +363,48 @@ def email_nieuw(request):
         sjabloon = form.cleaned_data["sjabloon"]
         activiteit = form.cleaned_data["activiteit"]
         sponsors = list(form.cleaned_data["sponsors"])
-        bijdrage_pk = request.POST.get("bijdrage")
-        bijdrage = Bijdrage.objects.filter(pk=bijdrage_pk).first() if bijdrage_pk else bijdrage
-        berichten = [(s, *mailing.stel_samen(sjabloon, s, activiteit, bijdrage if bijdrage and bijdrage.sponsor_id == s.pk else None))
-                     for s in sponsors]
+
+        def bijdrage_voor(s):
+            return bijdrage if bijdrage and bijdrage.sponsor_id == s.pk else None
+
+        berichten = [(s, *mailing.stel_samen(sjabloon, s, activiteit, bijdrage_voor(s))) for s in sponsors]
         if request.POST.get("actie") == "verzenden":
-            gelukt, mislukt = 0, []
-            for s, onderwerp, inhoud in berichten:
-                b = bijdrage if bijdrage and bijdrage.sponsor_id == s.pk else None
-                ok, fout = mailing.verstuur(s, onderwerp, inhoud, request.user, b)
-                if ok:
-                    gelukt += 1
+            if not kan_verzenden:
+                messages.error(request, "Er is geen mailserver ingesteld; er werd niets verzonden.")
+            else:
+                # Eén verbinding voor alle mails: sneller, en een onbereikbare mailserver
+                # wordt meteen gemeld in plaats van per mail te blijven wachten.
+                verbinding = get_connection(fail_silently=False)
+                try:
+                    verbinding.open()
+                except Exception as exc:
+                    messages.error(request, f"Kon geen verbinding maken met de mailserver: {exc}")
                 else:
-                    mislukt.append(f"{s.naam}: {fout}")
-            if gelukt:
-                messages.success(request, f"{gelukt} e-mail(s) verzonden.")
-            for m in mislukt:
-                messages.error(request, f"Niet verzonden – {m}")
-            return redirect(sponsors[0].get_absolute_url() if len(sponsors) == 1 else "dashboard")
+                    gelukt, mislukt = 0, []
+                    door = request.session.get("naam", "")
+                    try:
+                        for s, onderwerp, inhoud in berichten:
+                            ok, fout = mailing.verstuur(
+                                s, onderwerp, inhoud, door=door, bijdrage=bijdrage_voor(s), verbinding=verbinding
+                            )
+                            if ok:
+                                gelukt += 1
+                            else:
+                                mislukt.append(f"{s.naam}: {fout}")
+                    finally:
+                        verbinding.close()
+                    if gelukt:
+                        messages.success(request, f"{gelukt} e-mail(s) verzonden.")
+                    for m in mislukt:
+                        messages.error(request, f"Niet verzonden – {m}")
+                    return redirect(sponsors[0].get_absolute_url() if len(sponsors) == 1 else "dashboard")
         voorbeeld = [
             {"sponsor": s, "aan": s.primair_email, "onderwerp": o, "inhoud": i} for s, o, i in berichten
         ]
-    return render(request, "sponsors/email_nieuw.html", {"form": form, "voorbeeld": voorbeeld, "bijdrage": bijdrage})
+    return render(request, "sponsors/email_nieuw.html", {
+        "form": form, "voorbeeld": voorbeeld, "bijdrage": bijdrage,
+        "kan_verzenden": kan_verzenden, "testmodus": settings.EMAIL_TESTMODUS,
+    })
 
 
 class EmailLogList(ListView):

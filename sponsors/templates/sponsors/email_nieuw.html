@@ -3,6 +3,8 @@
 {% block inhoud %}
 <h1>E-mail versturen</h1>
 <p><a href="{% url 'template_list' %}">Sjablonen beheren</a> · <a href="{% url 'email_log' %}">Verzonden e-mails</a></p>
+{% if not kan_verzenden %}<div class="melding waarschuwing">Er is geen mailserver ingesteld: je kan e-mails samenstellen en bekijken, maar nog niet verzenden.</div>
+{% elif testmodus %}<div class="melding info">Testmodus: e-mails worden niet echt verzonden, ze verschijnen in het terminalvenster.</div>{% endif %}
 <form method="post" class="formulier">{% csrf_token %}
   {% if bijdrage %}<input type="hidden" name="bijdrage" value="{{ bijdrage.pk }}"><p class="hulp">Bedankmail voor bijdrage van € {{ bijdrage.bedrag }} – {{ bijdrage.sponsor }}.</p>{% endif %}
   {{ form.non_field_errors }}
@@ -10,7 +12,7 @@
   <div class="rij"><label>{{ form.activiteit.label }}</label>{{ form.activiteit }}</div>
   <div class="rij"><label>{{ form.sponsors.label }}</label>{{ form.sponsors.errors }}<div class="lijst">{{ form.sponsors }}</div></div>
   <button class="knop sec" name="actie" value="voorbeeld">Voorbeeld bekijken</button>
-  {% if voorbeeld %}<button class="knop" name="actie" value="verzenden" onclick="return confirm('{{ voorbeeld|length }} e-mail(s) versturen?')">Nu versturen ({{ voorbeeld|length }})</button>{% endif %}
+  {% if voorbeeld %}<button class="knop" name="actie" value="verzenden" {% if not kan_verzenden %}disabled title="Geen mailserver ingesteld"{% endif %} onclick="return confirm('{{ voorbeeld|length }} e-mail(s) versturen?')">Nu versturen ({{ voorbeeld|length }})</button>{% endif %}
 </form>
 {% if voorbeeld %}<h2>Voorbeeld</h2>
 {% for m in voorbeeld %}<div class="mail"><p><b>Aan:</b> {{ m.sponsor }} &lt;{{ m.aan|default:"⚠ geen e-mailadres" }}&gt;<br><b>Onderwerp:</b> {{ m.onderwerp }}</p><pre>{{ m.inhoud }}</pre></div>{% endfor %}{% endif %}

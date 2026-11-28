@@ -1,0 +1,20 @@
+{% extends "sponsors/base.html" %}
+{% block titel %}Beveiliging{% endblock %}
+{% block inhoud %}
+<h1>Beveiliging</h1>
+<div class="twee">
+<section><h2>Instellingen</h2>
+  {% for niveau, tekst in controles %}<p class="controle {{ niveau }}">{% if niveau == "ok" %}✓{% elif niveau == "let_op" %}⚠{% else %}ℹ{% endif %} {{ tekst }}</p>{% endfor %}
+  <p><small>Na {{ max }} mislukte pogingen wordt een IP-adres {{ minuten }} minuten geblokkeerd. Je wordt uitgelogd na {{ uren }} uur zonder activiteit. Een nieuw wachtwoord in Railway logt iedereen meteen uit.</small></p>
+</section>
+<section><h2>Geblokkeerde IP-adressen</h2>
+  {% for st in geblokkeerd %}<form method="post" action="{% url 'deblokkeer' st.pk %}" class="inline">{% csrf_token %}<span><b>{{ st.ip }}</b> tot {{ st.geblokkeerd_tot|date:"d/m/Y H:i" }}</span> <button class="knop sec klein">Deblokkeren</button></form>
+  {% empty %}<p class="leeg">Geen enkel IP-adres is geblokkeerd.</p>{% endfor %}
+</section>
+</div>
+<h2>Laatste inlogpogingen</h2>
+<table><tr><th>Tijdstip</th><th>IP-adres</th><th>Resultaat</th><th>Naam</th><th>Browser</th></tr>
+{% for p in pogingen %}<tr><td>{{ p.tijdstip|date:"d/m/Y H:i:s" }}</td><td>{{ p.ip }}</td><td><span class="badge {{ p.resultaat }}">{{ p.get_resultaat_display }}</span></td><td>{{ p.naam }}</td><td><small>{{ p.browser|truncatechars:70 }}</small></td></tr>
+{% empty %}<tr><td colspan="5" class="leeg">Nog geen inlogpogingen.</td></tr>{% endfor %}</table>
+<p><small>Het journaal wordt na 90 dagen automatisch gewist.</small></p>
+{% endblock %}

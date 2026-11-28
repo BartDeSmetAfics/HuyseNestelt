@@ -1,33 +1,66 @@
 # Huyse Nestelt VZW – CRM
 
-Webapplicatie (Django) om sponsors van Huyse Nestelt VZW op te volgen. Fase 1: **sponsors**. Fase 2 (later): **gasten**.
+Webapplicatie (Django) om de sponsors van Huyse Nestelt VZW op te volgen. Fase 1: **sponsors**. Fase 2 (later): **gasten**.
 
-## Wat kan het al?
+## Wat kan het?
+- **Toegang met één gedeeld wachtwoord** (variabele `CRM_PASSWORD`). Na 3 mislukte pogingen wordt een IP-adres 60 minuten geblokkeerd.
 - **Sponsors**: naam, type, status (prospect / actief / niet actief), adres, contactgegevens, notities
 - **Contactpersonen** per sponsor (met primaire contactpersoon)
-- **Contactmomenten**: datum en uur, wijze (telefoon, e-mail, bezoek, brief, activiteit), onderwerp, notities, status (gepland/afgerond) en opvolgdatum
+- **Contactmomenten**: datum en uur, wijze (telefoon, e-mail, bezoek, brief, activiteit), onderwerp, notities, status (gepland/afgerond), opvolgdatum en wie het contact had
 - **Bijdragen**: bedrag, soort, datum, gekoppelde activiteit, ontvangen ja/nee, bedankt op
 - **Agenda**: maandoverzicht + download als `.ics` (Google/Outlook/Apple Agenda)
 - **E-mails** via sjablonen (bedanking, aankondiging activiteit, sponsoringsvraag) met voorbeeld vóór verzending; elke mail wordt gelogd en als contactmoment opgeslagen
 - **Overzicht**: opbrengst per jaar, top-sponsors, nog te bedanken, op te volgen, sponsors zonder recent contact
+- **Beveiliging**: status van de instellingen, geblokkeerde IP-adressen (deblokkeren) en het inlogjournaal
 - **Export** naar CSV (sponsors, bijdragen, contactmomenten)
 
-## Lokaal starten
-```bash
-python3 -m venv .venv && source .venv/bin/activate
+## Online op Railway
+1. De GitHub-repo is gekoppeld aan een Railway-service; elke push naar `main` wordt automatisch online gezet.
+2. Voeg in het project een database toe: **+ Create → Database → PostgreSQL**. Zonder PostgreSQL verdwijnen alle gegevens bij elke nieuwe deploy (het CRM toont dan een waarschuwing).
+3. Open de CRM-service → **Variables** en voeg toe:
+
+   | Variabele | Waarde |
+   |---|---|
+   | `CRM_PASSWORD` | het wachtwoord om binnen te komen (minstens 12 tekens) |
+   | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` |
+   | `SECRET_KEY` | *optioneel*: lange willekeurige tekst, anders moet iedereen na elke deploy opnieuw inloggen |
+
+   Klik daarna op **Deploy** om de wijzigingen toe te passen.
+4. **Settings → Networking → Generate Domain** geeft het webadres. Domein, HTTPS en de host van de healthcheck worden automatisch ingesteld: `DEBUG`, `ALLOWED_HOSTS` en `CSRF_TRUSTED_ORIGINS` zijn niet meer nodig.
+5. Laat **Settings → Deploy → Custom Start Command** leeg: `railpack.json` start het CRM via `start.sh` (database afwachten, migraties, statische bestanden, gunicorn).
+6. Optioneel: **Settings → Deploy → Healthcheck Path** = `/health/`.
+
+Wie het webadres én het wachtwoord kent, kan het CRM gebruiken. Een nieuw wachtwoord in Railway logt meteen iedereen uit.
+
+### Optionele variabelen
+| Variabele | Standaard | Betekenis |
+|---|---|---|
+| `MAX_LOGIN_ATTEMPTS` | `3` | mislukte pogingen per IP-adres vóór de blokkering |
+| `LOCKOUT_MINUTES` | `60` | duur van de blokkering (fouten tellen zo lang mee) |
+| `SESSION_HOURS` | `12` | uitgelogd na zoveel uur zonder activiteit |
+| `CLIENT_IP_HEADER` | `X-Real-IP` op Railway | header met het echte IP-adres van de bezoeker |
+| `ALLOWED_HOSTS` | – | extra domeinnamen (bv. een eigen domein) |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL` | – | mailserver (SMTP) |
+
+### E-mail op Railway
+Railway blokkeert uitgaande SMTP op de Free-, Trial- en Hobby-abonnementen; dat werkt pas vanaf Pro. Op de andere abonnementen is een mailservice met een HTTPS-API nodig (bv. Brevo of Resend); die koppeling is nog niet ingebouwd. Zonder mailserver kan je e-mails samenstellen en bekijken, maar niet verzenden.
+
+## Lokaal testen (Windows PowerShell)
+```powershell
+git clone https://github.com/BartDeSmetAfics/HuyseNestelt.git
+cd HuyseNestelt
+py -m venv .venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py createsuperuser
-python manage.py demo_data      # optioneel: fictieve voorbeelden
+python manage.py demo_data   # optioneel: fictieve voorbeelden
 python manage.py runserver
 ```
-Open daarna http://127.0.0.1:8000/ en log in. Beheer (rechtstreeks in de database): `/beheer/`.
+Open http://127.0.0.1:8000/. Zonder `CRM_PASSWORD` is het lokale testwachtwoord `test`. E-mails verschijnen lokaal in het terminalvenster. Tests: `python manage.py test`.
 
-## E-mail instellen
-Zonder `EMAIL_HOST` worden mails enkel in de console getoond (veilig om te testen). Zet voor echte verzending de variabelen uit `.env.example` in je omgeving.
-
-## Online zetten (bv. Railway)
-Zet de variabelen uit `.env.example` (zeker `DEBUG=False`, `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DATABASE_URL` naar PostgreSQL). Het `Procfile` voert de migraties uit en start gunicorn. Maak daarna een gebruiker aan met `python manage.py createsuperuser`.
-
-## Privacy
-Het CRM bevat persoonsgegevens (AVG/GDPR). Gebruik sterke wachtwoorden, geef enkel toegang aan wie het nodig heeft en bewaar geen gegevens langer dan nodig.
+## Beveiliging en privacy
+- Elk IP-adres krijgt 3 pogingen binnen 60 minuten; daarna volgt een blokkering van 60 minuten. Ook gelijktijdige pogingen tellen correct mee. Al ingelogde collega's kunnen een IP-adres deblokkeren via **Beveiliging**.
+- Op Railway komt het IP-adres uit `X-Real-IP`; de proxy van Railway overschrijft die header, zodat bezoekers ze niet kunnen vervalsen. **Beveiliging** toont welk IP-adres het CRM voor jou ziet: zien verschillende mensen hetzelfde adres, dan klopt de detectie niet.
+- Wachtwoorden worden in constante tijd vergeleken, sessies werken alleen via HTTPS en zoekmachines worden geweerd.
+- Het inlogjournaal (met IP-adressen) wordt na 90 dagen gewist. Het CRM bevat persoonsgegevens (AVG/GDPR): deel het wachtwoord alleen met wie het nodig heeft.

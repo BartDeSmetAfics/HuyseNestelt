@@ -1,6 +1,5 @@
 from decimal import Decimal
 
-from django.conf import settings
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
@@ -126,9 +125,7 @@ class Contactmoment(models.Model):
     onderwerp = models.CharField(max_length=200)
     notities = models.TextField(blank=True)
     opvolging_op = models.DateField("Opvolgen op", null=True, blank=True)
-    medewerker = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
-    )
+    medewerker_naam = models.CharField("Door", max_length=100, blank=True)
 
     class Meta:
         ordering = ["-datum_tijd"]
@@ -197,9 +194,7 @@ class EmailLog(models.Model):
     verzonden_op = models.DateTimeField(default=timezone.now)
     gelukt = models.BooleanField(default=True)
     fout = models.TextField(blank=True)
-    verzonden_door = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
-    )
+    verzonden_door_naam = models.CharField("Verzonden door", max_length=100, blank=True)
 
     class Meta:
         ordering = ["-verzonden_op"]

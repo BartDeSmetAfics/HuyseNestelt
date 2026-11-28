@@ -56,7 +56,8 @@ class ContactmomentForm(StijlMixin, forms.ModelForm):
 
     class Meta:
         model = Contactmoment
-        fields = ["datum_tijd", "wijze", "status", "contactpersoon", "onderwerp", "notities", "opvolging_op"]
+        fields = ["datum_tijd", "wijze", "status", "contactpersoon", "onderwerp", "notities", "opvolging_op", "medewerker_naam"]
+        labels = {"medewerker_naam": "Door (wie had het contact?)"}
         widgets = {
             "notities": forms.Textarea(attrs={"rows": 4}),
             "opvolging_op": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),

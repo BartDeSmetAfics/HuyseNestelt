@@ -1,0 +1,3 @@
+# Scripts altijd met Linux-regeleinden (ook als je op Windows werkt), anders start Railway niet.
+*.sh text eol=lf
+Procfile text eol=lf

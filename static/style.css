@@ -48,3 +48,17 @@ table.kal td.buiten{background:#f0f0ec;color:#999}table.kal td.vandaag{backgroun
 .chip{display:block;font-size:.72rem;padding:.1rem .3rem;border-radius:4px;margin:2px 0;text-decoration:none;color:#222;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip.gepland{background:#ffe3a3}.chip.gedaan{background:#cfe8d3}.chip.opvolging{background:#f6d4d1}.chip.activiteit{background:#cfe0f3}
 .legende .chip{display:inline-block}
+.melding.waarschuwing,.melding.warning{background:#fff0c2}.melding.info{background:#e3eefa}
+.inlog{max-width:440px;margin:2.5rem auto}.inlog .formulier{max-width:none}.inlog small{color:#666}
+code{background:#eee;padding:0 .3rem;border-radius:4px;font-size:.9em}
+.controle{margin:.35rem 0}.controle.ok{color:#1e6b33}.controle.let_op{color:#8a5a00}.controle.info{color:#444}
+.badge.gelukt{background:#cfe8d3}.badge.mislukt{background:#f6d4d1}.badge.geblokkeerd{background:#e8b4b0}
+.inline{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.35rem 0}
+button:disabled{opacity:.5;cursor:not-allowed}
+@media (max-width:700px){
+  header.top{gap:.6rem;padding:.6rem 1rem}
+  main{margin:1rem auto;padding:0 .6rem}
+  table{display:block;overflow-x:auto}
+  table.kal td{height:70px}
+  .twee{grid-template-columns:1fr}
+}

@@ -143,8 +143,9 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 # --------------------------------------------------------------------------- database
 DATABASE_HINT = (
-    "Zet in Railway bij de CRM-service de variabele DATABASE_URL op precies ${{Postgres.DATABASE_URL}} "
-    "(een verwijzing naar de database-service), niet op de tekst die je bij Postgres zelf ziet."
+    "Oplossing: in Railway, CRM-service → Variables → New Variable → Add Reference → kies DATABASE_URL "
+    "van de database-service (Railway vult dan bv. ${{Postgres.DATABASE_URL}} in). Kopieer niet de tekst "
+    "die bij de database-service zelf staat, en controleer de verwijzing als je die service hernoemt."
 )
 
 
@@ -156,6 +157,9 @@ def _database_config():
     sqlite = f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
     url = env_str("DATABASE_URL")
     if not url:
+        if OP_RAILWAY:
+            # Nooit stilletjes op een tijdelijke database draaien: dan gaan gegevens verloren.
+            return dj_database_url.parse(sqlite), "DATABASE_URL ontbreekt of is leeg (verwijst de variabele nog naar de juiste database-service?)."
         return dj_database_url.parse(sqlite), ""
     if "${{" in url:
         return dj_database_url.parse(sqlite), "DATABASE_URL bevat een verwijzing die Railway niet kon invullen."

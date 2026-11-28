@@ -12,7 +12,7 @@ class Command(BaseCommand):
             fouten.append(f"{settings.DATABASE_PROBLEEM} {settings.DATABASE_HINT}")
         if settings.OP_RAILWAY and not settings.CRM_PASSWORD:
             waarschuwingen.append("CRM_PASSWORD is niet ingesteld: niemand kan inloggen tot die variabele bestaat.")
-        if settings.DATA_NIET_PERMANENT:
+        if settings.DATA_NIET_PERMANENT and not settings.DATABASE_PROBLEEM:
             waarschuwingen.append(
                 "Geen DATABASE_URL: het CRM gebruikt een tijdelijke database die bij elke deploy gewist wordt. "
                 + settings.DATABASE_HINT

@@ -22,7 +22,7 @@ Webapplicatie (Django) om de sponsors van Huyse Nestelt VZW op te volgen. Fase 1
    | Variabele | Waarde |
    |---|---|
    | `CRM_PASSWORD` | het wachtwoord om binnen te komen (vrij te kiezen) |
-   | `DATABASE_URL` | precies `${{Postgres.DATABASE_URL}}` – een verwijzing naar de database. Kopieer **niet** de tekst die bij de Postgres-service zelf staat (`postgresql://${{PGUSER}}…`): binnen de CRM-service is die leeg. |
+   | `DATABASE_URL` | een **verwijzing** naar de database: **New Variable → Add Reference → DATABASE_URL** van de Postgres-service (Railway vult dan bv. `${{Postgres.DATABASE_URL}}` in). Kopieer **niet** de tekst die bij de Postgres-service zelf staat (`postgresql://${{PGUSER}}…`): binnen de CRM-service is die leeg. Hernoem je de database-service, controleer dan deze verwijzing. |
    | `SECRET_KEY` | *optioneel*: lange willekeurige tekst, anders moet iedereen na elke deploy opnieuw inloggen |
 
    Klik daarna op **Deploy** om de wijzigingen toe te passen.
@@ -31,7 +31,7 @@ Webapplicatie (Django) om de sponsors van Huyse Nestelt VZW op te volgen. Fase 1
 6. Zet **Settings → Deploy → Healthcheck Path** op `/health/`. Railway zet een nieuwe versie dan pas online als die echt werkt (database bereikbaar); anders blijft de vorige versie draaien.
 
 ### Als een deploy mislukt
-Dankzij de healthcheck blijft de vorige versie online. Open de mislukte deploy → **Deploy Logs**: regels met `FOUT:` leggen in gewone taal uit wat er mis is (bv. een verkeerde `DATABASE_URL`) en hoe je het oplost.
+Dankzij de healthcheck blijft de vorige versie online. Open de mislukte deploy → **Deploy Logs**: regels met `FOUT:` leggen in gewone taal uit wat er mis is (bv. een verkeerde of lege `DATABASE_URL`) en hoe je het oplost. Op Railway start het CRM nooit zonder echte database, zodat er geen gegevens in een tijdelijke database belanden.
 
 Wie het webadres én het wachtwoord kent, kan het CRM gebruiken. Een nieuw wachtwoord in Railway logt meteen iedereen uit.
 

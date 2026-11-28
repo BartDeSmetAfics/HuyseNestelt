@@ -151,15 +151,20 @@ class DatabaseInstellingTests(SimpleTestCase):
     def test_onzin(self):
         self.assertIn("geen geldig", self.probleem("uJvAT5vM02KaxdmKYo3ovb34t")[1])
 
-    def test_geen_database_url(self):
+    def test_geen_database_url_lokaal(self):
         self.assertEqual(self.probleem("")[1], "")
+
+    def test_lege_database_url_op_railway_is_een_fout(self):
+        # bv. na het hernoemen van de database-service: nooit stil op een tijdelijke database draaien
+        with mock.patch.object(crm_settings, "OP_RAILWAY", True):
+            self.assertIn("ontbreekt", self.probleem("")[1])
 
     @override_settings(DATABASE_PROBLEEM="DATABASE_URL is onvolledig.")
     def test_controle_stopt_het_starten(self):
         uitvoer = StringIO()
         with self.assertRaises(CommandError):
             call_command("controleer_configuratie", stdout=StringIO(), stderr=uitvoer)
-        self.assertIn("${{Postgres.DATABASE_URL}}", uitvoer.getvalue())
+        self.assertIn("Add Reference", uitvoer.getvalue())
 
     def test_controle_in_orde(self):
         uitvoer = StringIO()

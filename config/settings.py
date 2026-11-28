@@ -80,15 +80,18 @@ def _zonder_schema(waarde):
     return waarde.split("://")[-1].strip().strip("/")
 
 
-ALLOWED_HOSTS = [_zonder_schema(h) for h in env_lijst("ALLOWED_HOSTS")]
-RAILWAY_DOMEIN = env_str("RAILWAY_PUBLIC_DOMAIN")
-if RAILWAY_DOMEIN:
-    ALLOWED_HOSTS.append(RAILWAY_DOMEIN)
 if OP_RAILWAY:
-    ALLOWED_HOSTS.append("healthcheck.railway.app")  # host van de healthchecks van Railway
-if DEBUG:
-    ALLOWED_HOSTS += ["localhost", "127.0.0.1", "[::1]"]
+    # Railway stuurt enkel verkeer door voor de domeinen die aan deze service gekoppeld zijn
+    # (*.up.railway.app, een eigen domein, de healthcheck). Elk domein dat je in Railway
+    # koppelt of wijzigt, werkt dus meteen: er hoeft niets aangepast te worden.
+    ALLOWED_HOSTS = ["*"]
+else:
+    ALLOWED_HOSTS = [_zonder_schema(h) for h in env_lijst("ALLOWED_HOSTS")]
+    if DEBUG:
+        ALLOWED_HOSTS += ["localhost", "127.0.0.1", "[::1]"]
 
+# Formulieren op het eigen domein werken altijd (zelfde herkomst, gecontroleerd via HTTPS);
+# deze lijst is alleen nodig voor bijkomende herkomsten.
 _NIET_PUBLIEK = {"localhost", "127.0.0.1", "[::1]", "healthcheck.railway.app", "*"}
 CSRF_TRUSTED_ORIGINS = sorted(
     {(o if "://" in o else f"https://{o}").rstrip("/") for o in env_lijst("CSRF_TRUSTED_ORIGINS")}

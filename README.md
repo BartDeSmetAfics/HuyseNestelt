@@ -21,12 +21,12 @@ Webapplicatie (Django) om de sponsors van Huyse Nestelt VZW op te volgen. Fase 1
 
    | Variabele | Waarde |
    |---|---|
-   | `CRM_PASSWORD` | het wachtwoord om binnen te komen (minstens 12 tekens) |
+   | `CRM_PASSWORD` | het wachtwoord om binnen te komen (vrij te kiezen) |
    | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` |
    | `SECRET_KEY` | *optioneel*: lange willekeurige tekst, anders moet iedereen na elke deploy opnieuw inloggen |
 
    Klik daarna op **Deploy** om de wijzigingen toe te passen.
-4. **Settings → Networking → Generate Domain** geeft het webadres. Domein, HTTPS en de host van de healthcheck worden automatisch ingesteld: `DEBUG`, `ALLOWED_HOSTS` en `CSRF_TRUSTED_ORIGINS` zijn niet meer nodig.
+4. **Settings → Networking → Generate Domain** geeft het webadres. Elk domein dat je in Railway koppelt of wijzigt (een nieuwe `*.up.railway.app`-naam of een eigen domein) werkt meteen, zonder instellingen in het CRM: Railway stuurt alleen verkeer voor de domeinen van deze service door. `DEBUG`, `ALLOWED_HOSTS` en `CSRF_TRUSTED_ORIGINS` zijn niet nodig.
 5. Laat **Settings → Deploy → Custom Start Command** leeg: `railpack.json` start het CRM via `start.sh` (database afwachten, migraties, statische bestanden, gunicorn).
 6. Optioneel: **Settings → Deploy → Healthcheck Path** = `/health/`.
 
@@ -39,7 +39,7 @@ Wie het webadres én het wachtwoord kent, kan het CRM gebruiken. Een nieuw wacht
 | `LOCKOUT_MINUTES` | `60` | duur van de blokkering (fouten tellen zo lang mee) |
 | `SESSION_HOURS` | `12` | uitgelogd na zoveel uur zonder activiteit |
 | `CLIENT_IP_HEADER` | `X-Real-IP` op Railway | header met het echte IP-adres van de bezoeker |
-| `ALLOWED_HOSTS` | – | extra domeinnamen (bv. een eigen domein) |
+| `ALLOWED_HOSTS` | – | alleen buiten Railway: toegelaten domeinnamen |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL` | – | mailserver (SMTP) |
 
 ### E-mail op Railway

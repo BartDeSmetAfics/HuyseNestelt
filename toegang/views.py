@@ -73,13 +73,9 @@ def uitloggen(request):
 
 def _controles(request):
     s = settings
-    wachtwoord = beveiliging.ingesteld_wachtwoord()
     uit = []
     if s.CRM_PASSWORD:
-        if len(wachtwoord) >= 12:
-            uit.append(("ok", f"Wachtwoord ingesteld via de variabele CRM_PASSWORD ({len(wachtwoord)} tekens)."))
-        else:
-            uit.append(("let_op", f"Het wachtwoord is kort ({len(wachtwoord)} tekens). Kies er een van minstens 12 tekens."))
+        uit.append(("ok", "Wachtwoord ingesteld via de variabele CRM_PASSWORD."))
     elif s.CRM_TESTWACHTWOORD:
         uit.append(("let_op", "Lokale testmodus: het wachtwoord is 'test'. Stel CRM_PASSWORD in voor echt gebruik."))
 
